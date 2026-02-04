@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Boost - Select Limit</title>
+  <style>
+    :root{
+      --green:#16a34a; --green-2:#22c55e; --border:#e5e7eb;
+      --shadow: 0 18px 40px rgba(2, 6, 23, .08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, #f1fff6 0%, transparent 60%),
+        radial-gradient(900px 600px at 90% 30%, #f0fff7 0%, transparent 55%),
+        #f8fafc;
+      min-height:100vh; display:flex; justify-content:center;
+      color:#0f172a;
+    }
+    .wrap{ width:min(980px, 92vw); padding:34px 0 38px; }
+    .brand{ text-align:center; margin-bottom:18px; }
+    .logo{ font-weight:900; font-size:48px; color:var(--green); line-height:1.05; }
+    .logo:after{ content:""; display:block; width:78px; height:6px; background:var(--green-2);
+      border-radius:999px; margin:10px auto 0; }
+    .tagline{ margin:18px 0 0; font-weight:600; color:#64748b; }
+
+    .hint{
+      margin:26px auto 18px;
+      background:#effff6; border:1px solid #d1fae5; border-radius:16px;
+      padding:16px; display:flex; gap:12px; align-items:flex-start; max-width:820px;
+    }
+    .bolt{
+      width:34px;height:34px; display:grid;place-items:center; border-radius:12px;
+      background:#dcfce7; border:1px solid #bbf7d0; flex:0 0 auto; margin-top:2px;
+    }
+    .bolt svg{width:18px;height:18px;fill:var(--green)}
+    .hint p{ margin:0; color:#14532d; font-weight:650; }
+
+    .section{ max-width:900px; margin:0 auto; padding:8px 6px 0; }
+    .title{ font-size:22px; font-weight:850; margin:18px 0 14px; }
+
+    .grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+    @media (max-width:620px){ .logo{font-size:40px} .grid{grid-template-columns:1fr} }
+
+    .card{
+      background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+      padding:18px; min-height:108px; display:flex; flex-direction:column; justify-content:center;
+      position:relative; cursor:pointer; transition:.12s;
+    }
+    .card:hover{ transform: translateY(-1px); box-shadow:0 10px 24px rgba(2,6,23,.06); }
+    .amount{ font-size:26px; font-weight:900; text-align:center; margin:0 0 10px; }
+    .fee{
+      align-self:center; padding:10px 16px; border-radius:999px;
+      background:#eafff2; border:1px solid #d1fae5; color:#166534; font-weight:800; font-size:14px;
+    }
+    .card.selected{ border:2px solid var(--green); box-shadow:0 18px 40px rgba(22,163,74,.18); }
+    .check{
+      position:absolute; right:14px; top:12px; width:26px; height:26px; border-radius:999px;
+      background:var(--green); display:none; place-items:center; box-shadow:0 10px 20px rgba(22,163,74,.25);
+    }
+    .check svg{ width:16px; height:16px; fill:#fff; }
+    .card.selected .check{ display:grid; }
+
+    .btn{
+      width:100%; border:none; border-radius:26px; padding:18px 20px; font-size:22px; font-weight:900;
+      color:#fff; cursor:pointer; background:linear-gradient(180deg, var(--green-2), var(--green));
+      box-shadow: var(--shadow);
+    }
+    .footer{ max-width:900px; margin:26px auto 0; padding:0 6px; }
+    .note{ text-align:center; color:#6b7280; margin-top:10px; font-size:13px; }
+
+    .overlay{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+      background: rgba(248,250,252,.7); backdrop-filter: blur(6px); z-index:999;
+    }
+    .overlay.show{ display:flex; }
+    .loader{
+      width:64px; height:64px; border-radius:999px;
+      border:6px solid rgba(22,163,74,.18); border-top-color:var(--green);
+      animation: spin .8s linear infinite;
+      box-shadow:0 18px 40px rgba(22,163,74,.12);
+    }
+    @keyframes spin{ to{ transform: rotate(360deg);} }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"><div class="loader"></div></div>
+
+  <main class="wrap">
+    <header class="brand">
+      <div class="logo">Boost</div>
+      <div class="tagline">Instant Limit Increase • Secure Verification</div>
+    </header>
+
+    <section class="hint">
+      <div class="bolt" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      </div>
+      <p>Choose your new limit and complete the payment to get instant access.</p>
+    </section>
+
+    <section class="section">
+      <div class="title">Select Your Limit</div>
+
+      <div class="grid">
+        <div class="card selected" data-limit="5000" data-fee="99">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5L9 16.2z"/></svg></div>
+          <div class="amount">Ksh 5,000</div><div class="fee">Fee: Ksh 99</div>
+        </div>
+
+        <div class="card" data-limit="10000" data-fee="250">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5L9 16.2z"/></svg></div>
+          <div class="amount">Ksh 10,000</div><div class="fee">Fee: Ksh 250</div>
+        </div>
+
+        <div class="card" data-limit="15000" data-fee="500">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5L9 16.2z"/></svg></div>
+          <div class="amount">Ksh 15,000</div><div class="fee">Fee: Ksh 500</div>
+        </div>
+
+        <div class="card" data-limit="20000" data-fee="1000">
+          <div class="check"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5L9 16.2z"/></svg></div>
+          <div class="amount">Ksh 20,000</div><div class="fee">Fee: Ksh 1,000</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn" id="continueBtn">Continue</button>
+        <div class="note" id="note">Selected: Ksh 5,000 • Fee: Ksh 99</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const overlay = document.getElementById("overlay");
+    const cards = [...document.querySelectorAll(".card")];
+    const note = document.getElementById("note");
+    const continueBtn = document.getElementById("continueBtn");
+
+    function setSelected(card){
+      cards.forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      const limit = card.dataset.limit, fee = card.dataset.fee;
+      note.textContent = `Selected: Ksh ${Number(limit).toLocaleString()} • Fee: Ksh ${Number(fee).toLocaleString()}`;
+    }
+    cards.forEach(c => c.addEventListener("click", () => setSelected(c)));
+
+    function showLoader(ms=900){
+      overlay.classList.add("show");
+      return new Promise(res => setTimeout(() => { overlay.classList.remove("show"); res(); }, ms));
+    }
+
+    continueBtn.addEventListener("click", async () => {
+      const selected = document.querySelector(".card.selected");
+      sessionStorage.setItem("limit", selected.dataset.limit);
+      sessionStorage.setItem("fee", selected.dataset.fee);
+
+      continueBtn.disabled = true;
+      await showLoader(900);
+      window.location.href = "identify.html";
+    });
+  </script>
+</body>
+</html>
